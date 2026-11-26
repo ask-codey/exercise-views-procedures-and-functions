@@ -1,0 +1,19 @@
+-- 12. A teammate's script clears the shelf for discontinued products one row at a time, with this cursor:
+--
+--     DECLARE @ProductId int;
+--     DECLARE product_cursor CURSOR FOR
+--         SELECT ProductId FROM Products WHERE Discontinued = 1;
+--     OPEN product_cursor;
+--     FETCH NEXT FROM product_cursor INTO @ProductId;
+--     WHILE @@FETCH_STATUS = 0
+--     BEGIN
+--         UPDATE Products SET UnitsInStock = 0 WHERE ProductId = @ProductId;
+--         FETCH NEXT FROM product_cursor INTO @ProductId;
+--     END;
+--     CLOSE product_cursor;
+--     DEALLOCATE product_cursor;
+--
+-- Do the cursor's whole job with one set-based UPDATE (no cursor, no loop), then count the discontinued products that still have stock. (This one changes data. To undo it, run Northwind.sql again.)
+-- Expect: The count is 0. Before the UPDATE it's 4 (products 9, 24, 28 and 42), and the products still on sale keep their stock.
+
+-- Write your SQL below: one UPDATE, then the count.

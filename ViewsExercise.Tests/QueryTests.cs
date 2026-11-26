@@ -29,6 +29,7 @@ public sealed class QueryTests
         ["08_Full_Name_Function.sql"] = "FUNCTION IF EXISTS dbo.FullName",
         ["09_Orders_Taken_By_Function.sql"] = "FUNCTION IF EXISTS dbo.OrdersTakenBy",
         ["10_Bonus_Days_To_Ship.sql"] = "FUNCTION IF EXISTS dbo.DaysToShip",
+        ["11_Price_History_Trigger.sql"] = "TRIGGER IF EXISTS trg_Products_PriceHistory; DROP TABLE IF EXISTS PriceHistory",
     };
 
     // Runs the files in order in one transaction (their GO lines split them into batches), then the check
@@ -206,5 +207,32 @@ public sealed class QueryTests
         Assert.IsTrue(Has(rows[0], "Federal Shipping") && Has(rows[0], 7m), "10: by name, the first is Federal Shipping, 7.");
         Assert.IsTrue(Has(rows[1], "Speedy Express") && Has(rows[1], 8m), "10: the second is Speedy Express, 8.");
         Assert.IsTrue(Has(rows[2], "United Package") && Has(rows[2], 9m), "10: the last is United Package, 9.");
+    }
+
+    [TestMethod]
+    public void Problem11_PriceHistoryTrigger_RecordsEachConfectionsPrice() =>
+        CountIs(Run("11_Price_History_Trigger.sql")[^1], 13m, "11: create PriceHistory and the trigger, raise the 13 Confections prices by $1.00 in one UPDATE, then count PriceHistory's rows.");
+
+    [TestMethod]
+    public void Problem11_PriceHistoryTrigger_KeepsTheOldAndNewPrice()
+    {
+        DataRow[] rows = Rows(Run(["11_Price_History_Trigger.sql"],
+            check: "SELECT TOP (1) ProductId, OldPrice, NewPrice FROM PriceHistory ORDER BY ProductId;")[^1]);
+
+        Assert.HasCount(1, rows, "11: PriceHistory holds a row for product 16, Pavlova.");
+        Assert.IsTrue(Has(rows[0], 16m) && Has(rows[0], 17.45m) && Has(rows[0], 18.45m), "11: product 16's row has its old price, 17.45 (from deleted), and its new price, 18.45 (from inserted).");
+    }
+
+    [TestMethod]
+    public void Problem12_SetBasedShelf_LeavesNoDiscontinuedStock() =>
+        CountIs(Run("12_Set_Based_Shelf.sql")[^1], 0m, "12: after one UPDATE, count the discontinued products that still have stock.");
+
+    [TestMethod]
+    public void Problem12_SetBasedShelf_KeepsTheStockOfProductsStillOnSale()
+    {
+        DataRow[] rows = Rows(Run(["12_Set_Based_Shelf.sql"],
+            check: "SELECT SUM(UnitsInStock) AS OnSale FROM Products WHERE Discontinued = 0;")[^1]);
+
+        Assert.IsTrue(Has(rows[0], 3018m), "12: only the discontinued products change: the 69 still on sale keep their 3018 units.");
     }
 }

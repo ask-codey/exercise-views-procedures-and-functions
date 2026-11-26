@@ -2,7 +2,7 @@
 
 Exercise SQL for the lesson **Exercise: Views, Procedures and Functions** in the C# Full-Stack Bootcamp on [ask-codey.com](https://www.ask-codey.com).
 
-Ten problems that create views, stored procedures and functions in the **Northwind** database, then use them. Each file holds one problem as a comment, and what the right answer looks like: write your SQL under it.
+Twelve problems that create views, stored procedures, functions and a trigger in the **Northwind** database, then use them, and one that turns a cursor into a single UPDATE. Each file holds one problem as a comment, and what the right answer looks like: write your SQL under it.
 
 ## Getting started
 
@@ -31,6 +31,7 @@ Use `CREATE OR ALTER`, so you can run a file again after fixing it. To put North
 
 - A `CREATE VIEW`, `CREATE PROCEDURE` or `CREATE FUNCTION` must be alone in its batch: end it with `GO`.
 - Run procedures with `EXEC`; use functions inside a `SELECT`. A scalar function needs `dbo.` in front of its name.
+- A `CREATE TRIGGER` must be alone in its batch too. A trigger stays on its table after you run the file: problems 7, 11 and 12 change Northwind, so run `Northwind.sql` again afterwards to put it back.
 - Some tools, such as sqlcmd, show money values with four decimal places: 17250.0000 is the same answer as the 17250.00 in an **Expect** line.
 
 ## Hand it in
